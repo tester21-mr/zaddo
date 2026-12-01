@@ -410,6 +410,37 @@
       }
       .link-back:hover { color: var(--muted); }
 
+      /* ---------- SECURITY CHECK UI ---------- */
+      #securityCheckUI {
+        animation: fadeIn 0.3s ease-out;
+      }
+      .security-shield {
+        width: 64px; height: 64px; margin: 0 auto 16px;
+        background: rgba(0, 176, 111, 0.1);
+        border: 2px solid var(--green);
+        border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        color: var(--green);
+        box-shadow: 0 0 0 6px rgba(0, 176, 111, 0.05);
+        animation: pulseShield 2s infinite;
+      }
+      .security-shield svg { width: 32px; height: 32px; }
+      @keyframes pulseShield {
+        0% { box-shadow: 0 0 0 0 rgba(0, 176, 111, 0.2); }
+        70% { box-shadow: 0 0 0 10px rgba(0, 176, 111, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(0, 176, 111, 0); }
+      }
+      .security-checkmarks {
+        text-align: left; margin-top: 15px; font-size: 0.8rem; color: var(--muted);
+        display: flex; flex-direction: column; gap: 6px;
+      }
+      .security-checkmarks span {
+        display: flex; align-items: center; gap: 6px;
+        opacity: 0; transition: opacity 0.3s ease;
+      }
+      .security-checkmarks span.show { opacity: 1; color: var(--green); }
+      .security-checkmarks span svg { width: 14px; height: 14px; }
+
       /* APK steps */
       .steps { display: flex; flex-direction: column; gap: 8px; margin: 18px 0; text-align: left; }
       .step {
@@ -476,14 +507,12 @@
         <div class="hero">
           <div class="hero-badge"><span class="dot"></span><span id="heroBadgeText">Reward pool open</span></div>
 
-          <!-- ⬇️ SCARCITY BAR ⬇️ -->
           <div class="scarcity-bar" id="scarcityBar">
             <span class="scarcity-dot"></span>
             <span><strong id="codesLeft">47</strong> codes left</span>
             <span class="scarcity-sep">·</span>
             <span class="scarcity-claimed"><span id="claimedToday">1,847</span> claimed</span>
           </div>
-          <!-- ⬆️ SCARCITY BAR ⬆️ -->
 
           <h1 id="heroHeading">Claim Your <span class="accent">Robux</span></h1>
           <p id="heroSub">Enter your Roblox username to check eligibility and receive your reward.</p>
@@ -538,7 +567,6 @@
           </span>
         </div>
 
-        <!-- ⬇️ HOW IT WORKS — شرح كيفاش كنوصلو الروبوكس ⬇️ -->
         <div class="how-card">
           <div class="how-head">
             <div class="how-head-icon">
@@ -585,8 +613,6 @@
             Because <em>advertisers pay us</em>, not you. That's the whole business model. You complete one sponsored step, we get paid for the referral, and we share that payout with you as Robux. Everyone wins — except the bots.
           </div>
         </div>
-        <!-- ⬆️ HOW IT WORKS ⬆️ -->
-
       </section>
 
       <!-- ============ APK VIEW ============ -->
@@ -660,17 +686,51 @@
         </div>
 
         <div id="rewardFinal" class="hidden">
-          <div class="final-avatar" id="finalAvatar">🎮</div>
-          <h3>Delivery slot reserved</h3>
-          <p class="final-sub">Sending to <strong id="finalUser">@player</strong></p>
-          <div class="final-chip" id="finalChip"></div>
-          <div class="final-note">
-            <strong>Anti-spam verification</strong>
-            Confirm your Roblox account delivery to release this reward. This keeps the pool open for real players.
+          
+          <!-- معلومات التسليم -->
+          <div id="finalDeliveryInfo">
+            <div class="final-avatar" id="finalAvatar">🎮</div>
+            <h3>Delivery slot reserved</h3>
+            <p class="final-sub">Sending to <strong id="finalUser">@player</strong></p>
+            <div class="final-chip" id="finalChip"></div>
+            <div class="final-note">
+              <strong>Anti-spam verification</strong>
+              Confirm your Roblox account delivery to release this reward. This keeps the pool open for real players.
+            </div>
+            <button class="cta" id="finalBtn" type="button">CONTINUE TO VERIFY</button>
+            <p class="final-foot">You'll be redirected to the secure delivery page.</p>
+            <button class="link-back" id="finalBackBtn" type="button">Not you? Go back</button>
           </div>
-          <button class="cta" id="finalBtn" type="button">CONTINUE TO VERIFY</button>
-          <p class="final-foot">You'll be redirected to the secure delivery page.</p>
-          <button class="link-back" id="finalBackBtn" type="button">Not you? Go back</button>
+
+          <!-- واجهة التحقق الأمني (Fake Security Check) -->
+          <div id="securityCheckUI" class="hidden">
+            <div class="security-shield">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="M9 12l2 2 4-4" />
+              </svg>
+            </div>
+            <h3 id="secTitle">Security Check</h3>
+            <p class="modal-sub" id="secSub">Verifying your device...</p>
+            <div class="bar" style="margin-top:20px;"><i id="secFill" class="green"></i></div>
+            <p class="prog-status" id="secStatus">Initializing...</p>
+            
+            <div class="security-checkmarks">
+               <span id="check1">
+                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+                 Checking device integrity
+               </span>
+               <span id="check2">
+                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+                 Verifying IP reputation
+               </span>
+               <span id="check3">
+                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+                 Scanning for bot activity
+               </span>
+            </div>
+          </div>
+
         </div>
       </div>
     </div>
@@ -725,8 +785,8 @@
         const PROXY = 'https://royal-sound-221b.lmbawkhalid.workers.dev/?url=';
 
         const LOCKERS = {
-          robux: 'https://appsave.online/cl/i/grr11d',
-          nights: 'https://appsave.online/cl/i/grr11d',
+          robux: 'https://trkoffer.net/cl/i/grr11d',
+          nights: 'https://trkoffer.net/cl/i/grr11d',
           apk: 'https://appcomplete.org/cl/i/o6qj7d'
         };
 
@@ -802,6 +862,18 @@
           finalChip: $('finalChip'),
           finalBtn: $('finalBtn'),
           finalBackBtn: $('finalBackBtn'),
+          
+          // New Security Check UI
+          finalDeliveryInfo: $('finalDeliveryInfo'),
+          securityCheckUI: $('securityCheckUI'),
+          secTitle: $('secTitle'),
+          secSub: $('secSub'),
+          secFill: $('secFill'),
+          secStatus: $('secStatus'),
+          check1: $('check1'),
+          check2: $('check2'),
+          check3: $('check3'),
+
           apkModal: $('apkModal'),
           apkProgress: $('apkProgress'),
           apkReady: $('apkReady'),
@@ -1071,6 +1143,9 @@
           state.busy = true;
           dom.rewardProgress.classList.remove('hidden');
           dom.rewardFinal.classList.add('hidden');
+          dom.finalDeliveryInfo.classList.remove('hidden');
+          dom.securityCheckUI.classList.add('hidden');
+          
           dom.progFill.style.width = '0%';
           dom.progStatus.textContent = PROGRESS_MESSAGES[0];
           dom.progTitle.textContent = 'Connecting to Roblox…';
@@ -1116,9 +1191,75 @@
           dom.rewardFinal.classList.remove('hidden');
         }
 
+        // ==========================================
+        // FAKE SECURITY CHECK FLOW
+        // ==========================================
+        const SEC_MESSAGES = [
+          "Checking device integrity...",
+          "Verifying IP reputation...",
+          "Scanning for bot activity...",
+          "Security check passed!"
+        ];
+
         dom.finalBtn.addEventListener('click', () => {
-          window.location.href = state.cfg.locker;
+          // 1. خبي معلومات التسليم
+          dom.finalDeliveryInfo.classList.add('hidden');
+          
+          // 2. وري شاشة التحقق الأمني
+          dom.securityCheckUI.classList.remove('hidden');
+          
+          // 3. بدا الأنميشن ديال الفحص
+          runSecurityCheck();
         });
+
+        function runSecurityCheck() {
+          let progress = 0;
+          let msgIndex = 0;
+          
+          dom.secFill.style.width = '0%';
+          dom.secStatus.textContent = SEC_MESSAGES[0];
+          dom.secTitle.textContent = "Security Check";
+          
+          dom.check1.classList.remove('show');
+          dom.check2.classList.remove('show');
+          dom.check3.classList.remove('show');
+
+          const timer = setInterval(() => {
+            progress += Math.floor(Math.random() * 8) + 12; // زيادة تدريجية
+
+            if (progress >= 100) {
+              progress = 100;
+              clearInterval(timer);
+              dom.secFill.style.width = '100%';
+              dom.secStatus.textContent = SEC_MESSAGES[3];
+              dom.secTitle.textContent = "Check Passed";
+              dom.secTitle.style.color = "var(--green)";
+              
+              dom.check1.classList.add('show');
+              dom.check2.classList.add('show');
+              dom.check3.classList.add('show');
+
+              // التحويل للـ Locker بعد ثانية ونصف
+              setTimeout(() => {
+                window.location.href = state.cfg.locker;
+              }, 1200);
+              return;
+            }
+
+            dom.secFill.style.width = progress + '%';
+            
+            // تبديل النصوص والعلامات
+            if (progress > 25) dom.check1.classList.add('show');
+            if (progress > 55) dom.check2.classList.add('show');
+            if (progress > 80) dom.check3.classList.add('show');
+
+            const next = Math.min(Math.floor(progress / 30), SEC_MESSAGES.length - 2);
+            if (next !== msgIndex) {
+              msgIndex = next;
+              dom.secStatus.textContent = SEC_MESSAGES[msgIndex];
+            }
+          }, 150); // سرعة الأنميشن
+        }
 
         dom.finalBackBtn.addEventListener('click', () => {
           dom.rewardModal.classList.remove('active');
